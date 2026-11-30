@@ -105,14 +105,33 @@ namespace Localizations
         /// <returns>The resulting translations for this <paramref name="header"/>. If no translations are not found for this <paramref name="header"/> the collection will be empty.</returns>
         public static async Task<Dictionary<string, string>> GetAllValuesAsync(this ILocalization localization, AcceptLanguageHeader header)
         {
-            var translations = await localization.GetAllAsync(header).ConfigureAwait(false);
-
-            if (translations is null == false && translations.Any() == true)
+            try
             {
-                return translations.ToDictionary(key => key.Result().Key, value => value.Result().Value);
-            }
+                List<SafeGet<TranslationModel>> translations = await localization.GetAllAsync(header).ConfigureAwait(false);
 
-            return new Dictionary<string, string>();
+                Dictionary<string, string> result = new Dictionary<string, string>();
+                if (translations is null == false && translations.Any() == true)
+                {
+                    foreach (SafeGet<TranslationModel> translation in translations)
+                    {
+                        try
+                        {
+                            TranslationModel translationResult = translation.Result();
+                            result.TryAdd(translationResult.Key, translationResult.Value);
+                        }
+                        catch
+                        {
+                            continue; // if there is an exception we are just going to skip this translation and continue with the next one.
+                        }
+                    }
+                }
+
+                return result;
+            }
+            catch
+            {
+                return new Dictionary<string, string>(); // if the request to get all translations fails we are just going to return an empty collection.
+            }
         }
 
         /// <summary>
@@ -125,14 +144,33 @@ namespace Localizations
         /// <returns>The resulting translations for this <paramref name="locale"/>. If no translations are not found for this <paramref name="locale"/> the collection will be empty.</returns>
         public static async Task<Dictionary<string, string>> GetAllValuesAsync(this ILocalization localization, string locale)
         {
-            var translations = await localization.GetAllAsync(locale).ConfigureAwait(false);
-
-            if (translations is null == false && translations.Any() == true)
+            try
             {
-                return translations.ToDictionary(key => key.Result().Key, value => value.Result().Value);
-            }
+                List<SafeGet<TranslationModel>> translations = await localization.GetAllAsync(locale).ConfigureAwait(false);
 
-            return new Dictionary<string, string>();
+                Dictionary<string, string> result = new Dictionary<string, string>();
+                if (translations is null == false && translations.Any() == true)
+                {
+                    foreach (SafeGet<TranslationModel> translation in translations)
+                    {
+                        try
+                        {
+                            TranslationModel translationResult = translation.Result();
+                            result.TryAdd(translationResult.Key, translationResult.Value);
+                        }
+                        catch
+                        {
+                            continue; // if there is an exception we are just going to skip this translation and continue with the next one.
+                        }
+                    }
+                }
+
+                return result;
+            }
+            catch
+            {
+                return new Dictionary<string, string>(); // if the request to get all translations fails we are just going to return an empty collection.
+            }
         }
     }
 }
